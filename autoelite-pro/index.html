@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AutoElite Pro - Venda de Automóveis</title>
+    <meta name="description" content="Concessionária premium com os melhores veículos">
+    
+    <!-- CSS Modular -->
+    <link rel="stylesheet" href="css/variables.css">
+    <link rel="stylesheet" href="css/components.css">
+    <link rel="stylesheet" href="css/layout.css">
+    <link rel="stylesheet" href="css/animations.css">
+    
+    <!-- Favicon -->
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🚗</text></svg>">
+</head>
+<body>
+    <!-- NAVBAR -->
+    <nav class="navbar">
+        <a href="#" class="logo">
+            <div class="logo-icon">🚗</div>
+            <div class="logo-text">Auto<span>Elite</span></div>
+        </a>
+        
+        <ul class="nav-links" id="navLinks">
+            <li><a href="#veiculos">Veículos</a></li>
+            <li><a href="#sobre">Sobre</a></li>
+            <li><a href="#financiamento">Financiamento</a></li>
+            <li><a href="#contato">Contato</a></li>
+        </ul>
+        
+        <div class="nav-actions">
+            <div id="authNotLogged">
+                <button class="btn-login" id="btnLogin">🔐 Entrar</button>
+            </div>
+            <div id="authLogged" class="hidden">
+                <div class="user-badge">
+                    <div class="avatar">👤</div>
+                    <span id="userName">Admin</span>
+                </div>
+                <button class="btn-admin" id="btnAdmin">⚙️ Painel</button>
+                <button class="btn-logout" id="btnLogout">🚪 Sair</button>
+            </div>
+            <button class="hamburger" id="btnHamburger">
+                <span></span><span></span><span></span>
+            </button>
+        </div>
+    </nav>
+
+    <!-- LOGIN MODAL -->
+    <div class="modal-overlay" id="loginModal">
+        <div class="login-card">
+            <div class="login-header">
+                <h2>🔐 Acesso Administrativo</h2>
+                <button class="modal-close" id="btnCloseLogin">✕</button>
+            </div>
+            <form class="login-form" id="loginForm">
+                <div class="form-group">
+                    <label for="loginUser">Usuário</label>
+                    <input type="text" id="loginUser" placeholder="admin" autocomplete="username" required>
+                </div>
+                <div class="form-group">
+                    <label for="loginPass">Senha</label>
+                    <input type="password" id="loginPass" placeholder="••••••" autocomplete="current-password" required>
+                </div>
+                <button type="submit" class="btn-submit">Entrar no Sistema</button>
+            </form>
+            <div class="login-footer">
+                <p>Demo: use <code>admin</code> / <code>admin123</code></p>
+            </div>
+        </div>
+    </div>
+
+    <!-- HERO SECTION -->
+    <section class="hero">
+        <div class="hero-content">
+            <div class="hero-badge">🏆 Concessionária #1 do Brasil</div>
+            <h1>Encontre o <span>Carro dos Seus Sonhos</span></h1>
+            <p>As melhores ofertas em veículos novos e seminovos com financiamento facilitado. 
+               Mais de 500 veículos disponíveis com as melhores taxas do mercado.</p>
+            <div class="hero-buttons">
+                <a href="#veiculos" class="btn btn-primary">🔍 Ver Veículos</a>
+                <a href="#financiamento" class="btn btn-outline">💰 Simular Financiamento</a>
+            </div>
+            <div class="hero-stats">
+                <div class="stat">
+                    <div class="stat-number" id="statVehicles">0</div>
+                    <div class="stat-label">Veículos</div>
+                </div>
+                <div class="stat">
+                    <div class="stat-number">15k+</div>
+                    <div class="stat-label">Clientes Felizes</div>
+                </div>
+                <div class="stat">
+                    <div class="stat-number">12</div>
+                    <div class="stat-label">Financeiras</div>
+                </div>
+                <div class="stat">
+                    <div class="stat-number">98%</div>
+                    <div class="stat-label">Aprovação</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- FILTERS BAR -->
+    <section id="veiculos">
+        <div class="filters-bar">
+            <div class="filter-group">
+                <label>Marca</label>
+                <select id="filterBrand">
+                    <option value="">Todas</option>
+                </select>
+            </div>
+            <div class="filter-group">
+                <label>Condição</label>
+                <select id="filterCondition">
+                    <option value="">Todas</option>
+                    <option>Novo</option>
+                    <option>Seminovo</option>
+                </select>
+            </div>
+            <div class="filter-group">
+                <label>Preço Máx.</label>
+                <input type="number" id="filterPrice" placeholder="Ex: 200000">
+            </div>
+            <div class="filter-group">
+                <label>Ano Mín.</label>
+                <input type="number" id="filterYear" placeholder="Ex: 2023">
+            </div>
+            <div class="filter-actions">
+                <button class="btn-filter" id="btnApplyFilters">🔎 Filtrar</button>
+                <button class="btn-reset" id="btnResetFilters">↺ Limpar</button>
+            </div>
+        </div>
+
+        <div class="section-header">
+            <h2>Nossos Veículos</h2>
+            <p>Confira os destaques do nosso estoque</p>
+            <div class="line"></div>
+        </div>
+        <div class="vehicles-grid" id="vehiclesGrid">
+            <!-- Renderizado via JS -->
+        </div>
+    </section>
+
+    <!-- VEHICLE DETAIL MODAL -->
+    <div class="modal-overlay" id="vehicleModal">
+        <div class="vehicle-modal-content">
+            <div class="vehicle-modal-header">
+                <h3 id="modalVehicleTitle">Detalhes do Veículo</h3>
+                <button class="modal-close" id="btnCloseVehicleModal">✕</button>
+            </div>
+            <div class="vehicle-modal-body">
+                <div class="vehicle-modal-image" id="modalVehicleImage">🚗</div>
+                <div class="vehicle-modal-details">
+                    <h4 id="modalVehicleName">Toyota Corolla Cross</h4>
+                    <p><strong>Ano:</strong> <span id="modalVehicleYear">2025</span></p>
+                    <p><strong>Cor:</strong> <span id="modalVehicleColor">Branco</span></p>
+                    <p><strong>KM:</strong> <span id="modalVehicleKm">0 km</span></p>
+                    <p><strong>Câmbio:</strong> <span id="modalVehicleTrans">CVT</span></p>
+                    <p><strong>Combustível:</strong> <span id="modalVehicleFuel">Flex</span></p>
+                    <p><strong>Condição:</strong> <span id="modalVehicleCondition">Novo</span></p>
+                    <div class="price-large" id="modalVehiclePrice">R$ 189.900,00</div>
+                    <div class="vehicle-modal-actions">
+                        <button class="btn-contact" id="btnContactVehicle">📞 Quero Comprar</button>
+                        <button class="btn-finance" id="btnSimulateFinance">💰 Simular Financiamento</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- SOBRE SECTION -->
+    <section class="section about-section" id="sobre">
+        <div class="section-header">
+            <h2>Por que escolher a AutoElite?</h2>
+            <p>Excelência em cada detalhe</p>
+            <div class="line"></div>
+        </div>
+        <div class="about-grid">
+            <div class="about-card">
+                <div class="icon">🛡️</div>
+                <h3>Garantia Total</h3>
+                <p>Todos os veículos com garantia de motor e câmbio por até 12 meses.</p>
+            </div>
+            <div class="about-card">
+                <div class="icon">💰</div>
+                <h3>Financiamento Fácil</h3>
+                <p>Parceria com as melhores financeiras. Taxas a partir de 0,99% a.m.</p>
+            </div>
+            <div class="about-card">
+                <div class="icon">🔧</div>
+                <h3>Revisão Completa</h3>
+                <p>Veículos passam por inspeção de 150 itens antes da venda.</p>
+            </div>
+            <div class="about-card">
+                <div class="icon">🚚</div>
+                <h3>Entrega em Casa</h3>
+                <p>Entregamos seu veículo em qualquer lugar do Brasil com segurança.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- FINANCIAMENTO SECTION -->
+    <section class="section finance-section" id="financiamento">
+        <div class="section-header">
+            <h2>Financeiras Parceiras</h2>
+            <p>As melhores condições de pagamento para você</p>
+            <div class="line"></div>
+        </div>
+        <div class="finance-grid" id="financeGrid">
+            <!-- Renderizado via JS -->
+        </div>
+    </section>
+
+    <!-- CONTATO SECTION -->
+    <section class="section contact-section" id="contato">
+        <div class="section-header">
+            <h2>Entre em Contato</h2>
+            <p>Estamos prontos para atender você</p>
+            <div class="line"></div>
+        </div>
+        <div class="contact-container">
+            <form class="contact-form" id="contactForm">
+                <div class="form-group">
+                    <label>Nome Completo</label>
+                    <input type="text" name="nome" placeholder="Seu nome" required>
+                </div>
+                <div class="form-group">
+                    <label>E-mail</label>
+                    <input type="email" name="email" placeholder="seu@email.com" required>
+                </div>
+                <div class="form-group">
+                    <label>Telefone</label>
+                    <input type="tel" name="telefone" placeholder="(00) 00000-0000" required>
+                </div>
+                <div class="form-group">
+                    <label>Interesse</label>
+                    <select name="interesse">
+                        <option>Comprar veículo</option>
+                        <option>Financiamento</option>
+                        <option>Vender meu carro</option>
+                        <option>Outros assuntos</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Mensagem</label>
+                    <textarea name="mensagem" placeholder="Como podemos ajudar?" rows="4"></textarea>
+                </div>
+                <button type="submit" class="btn-submit">📩 Enviar Mensagem</button>
+            </form>
+        </div>
+    </section>
+
+    <!-- FOOTER -->
+    <footer class="footer">
+        <div class="footer-grid">
+            <div>
+                <h4>🚗 AutoElite</h4>
+                <p>Sua concessionária de confiança desde 2010. Qualidade e transparência em cada negócio.</p>
+            </div>
+            <div>
+                <h4>Links Rápidos</h4>
+                <ul>
+                    <li><a href="#veiculos">Veículos</a></li>
+                    <li><a href="#financiamento">Financiamento</a></li>
+                    <li><a href="#sobre">Sobre Nós</a></li>
+                    <li><a href="#contato">Contato</a></li>
+                </ul>
+            </div>
+            <div>
+                <h4>Contato</h4>
+                <ul>
+                    <li>📍 Av. Brasil, 1500 - São Paulo</li>
+                    <li>📞 (11) 99999-0000</li>
+                    <li>📧 contato@autoelite.com.br</li>
+                    <li>🕐 Seg-Sáb: 8h às 18h</li>
+                </ul>
+            </div>
+            <div>
+                <h4>Redes Sociais</h4>
+                <ul>
+                    <li><a href="#">📘 Facebook</a></li>
+                    <li><a href="#">📸 Instagram</a></li>
+                    <li><a href="#">🐦 Twitter</a></li>
+                    <li><a href="#">📺 YouTube</a></li>
+                </ul>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>© 2026 AutoElite - Todos os direitos reservados. Desenvolvido com ❤️</p>
+        </div>
+    </footer>
+
+    <!-- ADMIN PANEL MODAL -->
+    <div class="modal-overlay" id="adminModal">
+        <div class="modal">
+            <div class="modal-header">
+                <h2>⚙️ Painel Administrativo</h2>
+                <button class="modal-close" id="btnCloseAdmin">✕</button>
+            </div>
+            <div class="modal-body">
+                <div class="admin-tabs">
+                    <button class="admin-tab active" data-tab="dashboard">📊 Dashboard</button>
+                    <button class="admin-tab" data-tab="vehicles">🚗 Veículos</button>
+                    <button class="admin-tab" data-tab="clients">👥 Clientes</button>
+                    <button class="admin-tab" data-tab="finance">🏦 Financeiras</button>
+                </div>
+
+                <!-- DASHBOARD TAB -->
+                <div class="tab-content active" id="tab-dashboard">
+                    <div class="dashboard-stats" id="dashboardStats">
+                        <!-- Renderizado via JS -->
+                    </div>
+                </div>
+
+                <!-- VEHICLES TAB -->
+                <div class="tab-content" id="tab-vehicles">
+                    <div class="crud-header">
+                        <h3>📋 Gerenciar Veículos</h3>
+                        <div class="crud-actions">
+                            <div class="search-box">
+                                🔍 <input type="text" id="searchVehicle" placeholder="Buscar...">
+                            </div>
+                            <button class="btn-add" id="btnAddVehicle">➕ Novo</button>
+                        </div>
+                    </div>
+                    <div class="table-container">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>ID</th><th>Marca</th><th>Modelo</th><th>Ano</th>
+                                    <th>Preço</th><th>Condição</th><th>Ações</th>
+                                </tr>
+                            </thead>
+                            <tbody id="vehiclesTableBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- CLIENTS TAB -->
+                <div class="tab-content" id="tab-clients">
+                    <div class="crud-header">
+                        <h3>👥 Gerenciar Clientes</h3>
+                        <div class="crud-actions">
+                            <div class="search-box">
+                                🔍 <input type="text" id="searchClient" placeholder="Buscar...">
+                            </div>
+                            <button class="btn-add" id="btnAddClient">➕ Novo</button>
+                        </div>
+                    </div>
+                    <div class="table-container">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>ID</th><th>Nome</th><th>CPF</th><th>Telefone</th>
+                                    <th>E-mail</th><th>Cidade</th><th>Ações</th>
+                                </tr>
+                            </thead>
+                            <tbody id="clientsTableBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- FINANCE TAB -->
+                <div class="tab-content" id="tab-finance">
+                    <div class="crud-header">
+                        <h3>🏦 Gerenciar Financeiras</h3>
+                        <div class="crud-actions">
+                            <div class="search-box">
+                                🔍 <input type="text" id="searchFinance" placeholder="Buscar...">
+                            </div>
+                            <button class="btn-add" id="btnAddFinance">➕ Nova</button>
+                        </div>
+                    </div>
+                    <div class="table-container">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>ID</th><th>Nome</th><th>Taxa</th><th>Prazo</th>
+                                    <th>Entrada</th><th>Avaliação</th><th>Ações</th>
+                                </tr>
+                            </thead>
+                            <tbody id="financeTableBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- CRUD FORM MODAL -->
+    <div class="modal-overlay" id="crudFormModal">
+        <div class="crud-form">
+            <div class="crud-form-header">
+                <h3 id="crudFormTitle">Novo Registro</h3>
+                <button class="modal-close" id="btnCloseCrudForm">✕</button>
+            </div>
+            <div class="crud-form-body" id="crudFormBody">
+                <!-- Formulário dinâmico -->
+            </div>
+        </div>
+    </div>
+
+    <!-- CHATBOT -->
+    <button class="theme-toggle" id="btnThemeToggle" title="Alternar tema">🌙</button>
+    
+    <button class="chatbot-toggle" id="chatbotToggle">
+        💬
+        <span class="badge-count" id="chatBadge">1</span>
+    </button>
+
+    <div class="chatbot-window" id="chatbotWindow">
+        <div class="chat-header">
+            <div class="chat-avatar">🤖</div>
+            <div class="chat-header-info">
+                <h4>AutoElite Assistente</h4>
+                <p>Online agora</p>
+            </div>
+            <div class="online-dot"></div>
+        </div>
+        <div class="chat-messages" id="chatMessages"></div>
+        <div class="chat-input">
+            <button id="btnVoiceInput" title="Falar">🎤</button>
+            <input type="text" id="chatInput" placeholder="Digite ou fale...">
+            <button id="btnSendChat">➤</button>
+        </div>
+    </div>
+
+    <!-- TOAST CONTAINER -->
+    <div class="toast-container" id="toastContainer"></div>
+
+    <!-- JAVASCRIPT MODULES -->
+    <script type="module" src="js/app.js"></script>
+</body>
+</html> 
